@@ -6,7 +6,7 @@ from basic_auth.src.api.v1.schemes.auth_basic_token import BasicLoginToken
 
 
 class RegisterRequest(BaseModel):
-    login: str
+    username: str
     password: str
 
 class RegisterResponse(BaseModel):

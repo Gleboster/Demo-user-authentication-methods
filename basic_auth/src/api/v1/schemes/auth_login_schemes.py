@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from basic_auth.src.api.v1.schemes.auth_basic_token import BasicLoginToken
 
 class LoginRequest(BaseModel):
-    login: str
+    username: str
     password: str
 
 class LoginResponse(BaseModel):
