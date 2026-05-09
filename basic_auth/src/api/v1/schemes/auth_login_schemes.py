@@ -2,7 +2,7 @@ from uuid import UUID
 
 from pydantic import BaseModel
 
-from src_basic_auth.api.v1.schemes.auth_basic_token import BasicLoginToken
+from basic_auth.src.api.v1.schemes.auth_basic_token import BasicLoginToken
 
 class LoginRequest(BaseModel):
     login: str

@@ -2,10 +2,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, Body
 
-from src_basic_auth.api.v1.dependencies.basic_login_token_header import BasicLoginTokenHeader
-from src_basic_auth.api.v1.schemes.auth_login_schemes import LoginResponse, LoginRequest
-from src_basic_auth.api.v1.schemes.auth_register_schemes import RegisterRequest, RegisterResponse
-from src_basic_auth.api.v1.schemes.result_schemes import ResultsData
+from basic_auth.src.api.v1.dependencies.basic_login_token_header import BasicLoginTokenHeader
+from basic_auth.src.api.v1.schemes.auth_login_schemes import LoginResponse, LoginRequest
+from basic_auth.src.api.v1.schemes.auth_register_schemes import RegisterRequest, RegisterResponse
+from basic_auth.src.api.v1.schemes.result_schemes import ResultsData
 
 router = APIRouter(prefix="/basic_auth", tags=["basic auth 🔓🧾"])
 
