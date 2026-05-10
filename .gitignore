@@ -1,4 +1,5 @@
 .env
 
-/src/
+/src_template/
 /.idea/
+/docs/

@@ -2,7 +2,7 @@ from uuid import UUID
 
 from sqlalchemy.orm import Mapped, mapped_column
 
-from src.infrastructure.db.models import Base
+from .base import Base
 
 
 class User(Base):
