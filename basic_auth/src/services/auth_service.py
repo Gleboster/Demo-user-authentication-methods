@@ -1,5 +1,4 @@
-from fastapi import HTTPException
-from starlette import status
+from fastapi import HTTPException, status
 
 from ..core.dto import UserDTO
 from ..core.mappers import user_orm2dto

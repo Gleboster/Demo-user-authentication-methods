@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Body
+from fastapi import APIRouter, Body, status
 
 from ..dependencies import AuthServiceDep, CurrentUserDep
 from ..schemes import (
@@ -13,14 +13,13 @@ from ..schemes import (
 
 auth_router = APIRouter(prefix="/basic_auth", tags=["basic auth 🔓🧾"])
 
-_401 = {401: {"description": "Invalid credentials"}}
-_409 = {409: {"description": "Username already registered"}}
-
+_401_UNAUTHORIZED = {status.HTTP_401_UNAUTHORIZED: {"description": "Invalid credentials"}}
+_409_CONFLICT = {status.HTTP_409_CONFLICT: {"description": "Username already registered"}}
 
 @auth_router.get(
     "/public",
     response_model=PublicDataResponse,
-    status_code=200,
+    status_code=status.HTTP_200_OK,
 )
 async def get_public_data() -> PublicDataResponse:
     return PublicDataResponse()
@@ -29,8 +28,8 @@ async def get_public_data() -> PublicDataResponse:
 @auth_router.post(
     "/users",
     response_model=RegisterResponse,
-    status_code=201,
-    responses=_409,
+    status_code=status.HTTP_201_CREATED,
+    responses=_409_CONFLICT,
 )
 async def register(
     register_request: Annotated[RegisterRequest, Body()],
@@ -47,8 +46,8 @@ async def register(
 @auth_router.get(
     "/protected",
     response_model=ProtectedDataResponse,
-    status_code=200,
-    responses=_401,
+    status_code=status.HTTP_200_OK,
+    responses=_401_UNAUTHORIZED,
 )
 async def get_protected_data(_: CurrentUserDep) -> ProtectedDataResponse:
     return ProtectedDataResponse()
@@ -57,8 +56,8 @@ async def get_protected_data(_: CurrentUserDep) -> ProtectedDataResponse:
 @auth_router.get(
     "/users/me",
     response_model=MeResponse,
-    status_code=200,
-    responses=_401,
+    status_code=status.HTTP_200_OK,
+    responses=_401_UNAUTHORIZED,
 )
 async def get_me(current_user: CurrentUserDep) -> MeResponse:
     return MeResponse(
@@ -70,8 +69,8 @@ async def get_me(current_user: CurrentUserDep) -> MeResponse:
 
 @auth_router.delete(
     "/users/me",
-    status_code=204,
-    responses=_401,
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=_401_UNAUTHORIZED,
 )
 async def unregister(
     current_user: CurrentUserDep,
