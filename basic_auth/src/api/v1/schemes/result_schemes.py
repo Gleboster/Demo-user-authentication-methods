@@ -1,5 +1,17 @@
+from uuid import UUID
+
 from pydantic import BaseModel
 
 
-class ResultsData(BaseModel): # TODO поменять на unAth_Data_response, auth_data_response
-    pass
+class PublicDataResponse(BaseModel):
+    message: str = "This is public data. No authentication required."
+
+
+class ProtectedDataResponse(BaseModel):
+    message: str = "This is protected data. You are authenticated."
+
+
+class MeResponse(BaseModel):
+    user_id: UUID
+    username: str
+    bio: str | None = None
