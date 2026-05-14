@@ -1,4 +1,4 @@
-from .auth_service_deps import AuthServiceDep, BasicAuthCredentialsDep, CurrentUserDep
+from .auth_service_deps import AuthServiceDep, CurrentUserDep
 from .db import AsyncSessionDep, AuthDalDep, UserDalDep
 
 __all__ = [
@@ -6,6 +6,5 @@ __all__ = [
     "AuthDalDep",
     "UserDalDep",
     "AuthServiceDep",
-    "BasicAuthCredentialsDep",
     "CurrentUserDep",
 ]
