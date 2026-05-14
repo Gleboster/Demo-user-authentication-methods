@@ -7,17 +7,12 @@ from ..models import UserPasswordOrm
 
 
 class AuthDal:
-    def __init__(self,
-                 session: AsyncSession):
+    def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
-    async def get_password_hash_by_user(self,
-                                   user_id: UUID
-    ) -> str:
-        stmt = (
-            select(UserPasswordOrm)
-            .where(UserPasswordOrm.user_id == user_id)
+    async def get_password_hash_by_user(self, user_id: UUID) -> str:
+        stmt = select(UserPasswordOrm.password_hash).where(
+            UserPasswordOrm.user_id == user_id
         )
-
         result = await self.session.execute(stmt)
-        return result.scalar_one_or_none().password_hash
+        return result.scalar_one()

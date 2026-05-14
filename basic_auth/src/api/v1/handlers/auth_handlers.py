@@ -63,7 +63,7 @@ async def get_protected_data(_: CurrentUserDep) -> ProtectedDataResponse:
 async def get_me(current_user: CurrentUserDep) -> MeResponse:
     return MeResponse(
         user_id=current_user.id,
-        username=current_user.name,
+        username=current_user.username,
         bio=current_user.bio,
     )
 

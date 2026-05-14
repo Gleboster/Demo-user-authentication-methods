@@ -1,9 +1,10 @@
 from fastapi import HTTPException
 from starlette import status
 
+from ..core.dto import UserDTO
+from ..core.mappers import user_orm2dto
 from ..core.security import Hasher
 from ..infrastructure.db.dals import AuthDal, UserDal
-from ..infrastructure.db.models import UserOrm
 
 _INVALID_CREDENTIALS_EXCEPTION = HTTPException(
     status_code=status.HTTP_401_UNAUTHORIZED,
@@ -13,11 +14,11 @@ _INVALID_CREDENTIALS_EXCEPTION = HTTPException(
 
 
 class AuthService:
-    def __init__(self, auth_dal: AuthDal, user_dal: UserDal):
+    def __init__(self, auth_dal: AuthDal, user_dal: UserDal) -> None:
         self.auth_dal = auth_dal
         self.user_dal = user_dal
 
-    async def register(self, username: str, bio: str | None, password: str) -> UserOrm:
+    async def register(self, username: str, bio: str | None, password: str) -> UserDTO:
         user = await self.user_dal.get_user_by_name(username)
 
         if user is not None:
@@ -32,12 +33,11 @@ class AuthService:
             password_hash=Hasher.hash_password(password),
         )
 
-        return user
+        return user_orm2dto(user)
 
-    async def authenticate_user(self, username: str, password: str) -> UserOrm:
+    async def authenticate_user(self, username: str, password: str) -> UserDTO:
         user = await self.user_dal.get_user_by_name(username)
 
-        # Намеренно не раскрываем, что именно неверно — имя или пароль
         if user is None:
             raise _INVALID_CREDENTIALS_EXCEPTION
 
@@ -46,7 +46,7 @@ class AuthService:
         if not Hasher.verify_password(password, hashed_password):
             raise _INVALID_CREDENTIALS_EXCEPTION
 
-        return user
+        return user_orm2dto(user)
 
-    async def unregister(self, user: UserOrm) -> None:
+    async def unregister(self, user: UserDTO) -> None:
         await self.user_dal.delete_user(user.id)
