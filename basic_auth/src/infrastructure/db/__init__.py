@@ -2,6 +2,6 @@ from .connections import db_settings, sync_session_factory, async_session_factor
 
 from .models import (
     Base,
-    User,
-    UserPassword
+    UserOrm,
+    UserPasswordOrm
 )

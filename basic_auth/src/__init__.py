@@ -2,6 +2,6 @@ from .infrastructure import db_settings, sync_session_factory, async_session_fac
 
 from .infrastructure import (
     Base,
-    User,
-    UserPassword
+    UserOrm,
+    UserPasswordOrm
 )

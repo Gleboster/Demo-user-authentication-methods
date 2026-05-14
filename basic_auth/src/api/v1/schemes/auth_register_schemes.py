@@ -1,14 +1,13 @@
 from uuid import UUID
 
-from pydantic import BaseModel
-
-from basic_auth.src.api.v1.schemes.auth_basic_token import BasicLoginToken
-
+from pydantic import BaseModel, ConfigDict
 
 class RegisterRequest(BaseModel):
     username: str
+    bio: str | None = None
     password: str
 
 class RegisterResponse(BaseModel):
     user_id: UUID
-    login_token: BasicLoginToken
+
+    model_config = ConfigDict(from_attribute=True)

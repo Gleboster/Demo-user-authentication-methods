@@ -2,90 +2,69 @@ from typing import Annotated
 
 from fastapi import APIRouter, Body
 
-from basic_auth.src.api.v1.dependencies.basic_login_token_header import BasicLoginTokenHeader
-from basic_auth.src.api.v1.schemes.auth_login_schemes import LoginResponse, LoginRequest
-from basic_auth.src.api.v1.schemes.auth_logout_schemes import LogoutResponse
+from basic_auth.src.api.v1.dependencies.auth_service_deps import AuthServiceDep, CurrentUserDep
 from basic_auth.src.api.v1.schemes.auth_register_schemes import RegisterRequest, RegisterResponse
 from basic_auth.src.api.v1.schemes.result_schemes import ResultsData
 
-router = APIRouter(prefix="/basic_auth", tags=["basic auth 🔓🧾"])
+auth_router = APIRouter(prefix="/basic_auth", tags=["basic auth 🔓🧾"])
 
-@router.get("/unauth_data",
-            response_model=ResultsData,
-            status_code=201)
-async def get_unauth_data()-> ResultsData:
-    pass
+@auth_router.get("/data_without_auth",
+                 response_model=ResultsData,
+                 status_code=201)
+async def get_data_without_auth()-> ResultsData:
+    return ResultsData(success="success") # TODO нормально сделай чтобы у ResultsData структура была какая
 
-@router.post("/register",
-             response_model=RegisterResponse,
-             status_code=201,
-             responses= {
-                 409: {"description": "this login has already been registered"}
+
+@auth_router.post("/register",
+                  response_model=RegisterResponse,
+                  status_code=201,
+                  responses={
+                 401: {"description": "credentials are incorrect"},
+                 404: {"description": "User with username not registered"}
              }
-)
+                  )
 async def register(
         register_request: Annotated[RegisterRequest, Body()],
-        # Dep auth_service -> dep auth_dal
+        auth_service: AuthServiceDep
 ) -> RegisterResponse:
-    #if login in bd
-    # exception go out in login
-    # return RegisterResponse(BasicLoginToken(security(password, login)))
-    pass
+    result = await auth_service.register(
+        username=register_request.username,
+        bio=register_request.bio,
+        password=register_request.password
+    )
 
+    return RegisterResponse.model_validate(result)
 
-@router.post("/login",
-             response_model=LoginResponse,
-             status_code=202,
-             responses={
-                 401: {"description": "password is incorrect"},
-                 404: {"description": "user with login not registered"},
-             }
-)
-async def login(
-        login_request: Annotated[LoginRequest, Body()]
-        #Dep auth_service -> dep auth_dal
-) -> LoginResponse:
-    #if login not in bd
-    # exception 404
-    # if login.password != password exception 401
-    # return BasicLoginToken(security(password, login))
-    pass
-
-
-@router.get("/auth_data",
-            response_model=ResultsData,
-            status_code=200,
-            responses={
-                401: {"description": "credentials are incorrect"}
+@auth_router.get("/data_with_auth",
+                 response_model=ResultsData,
+                 status_code=200,
+                 responses={
+                401: {"description": "credentials are incorrect"},
+                404: {"description": "User with username not registered"}
             }
-)
-async def get_auth_data(
-        basic_login_token: BasicLoginTokenHeader
-        #Dep current_user -> dep auth_dal
+                 )
+async def get_data_with_auth(
+        _: CurrentUserDep
 ) -> ResultsData:
-    # if not username in not in bd
-    # exception go out
+    return ResultsData(success="success") # TODO нормально сделай чтобы у ResultsData структура была какая
 
-    # return data
-    return ResultsData(status="unsupported")
+@auth_router.get("/me",
+                 response_model=ResultsData,
+                 status_code=200,
+                 responses={
+                401: {"description": "credentials are incorrect"},
+                404: {"description": "User with username not registered"}
+            }
+                 )
+async def get_data_with_auth(
+        current_user: CurrentUserDep
+) -> ResultsData:
+    return ResultsData(success="success", user_id=current_user.id) # TODO нормально сделай чтобы у ResultsData структура была какая
 
-@router.post("/logout",
-             response_model=LogoutResponse,
-             status_code=201,
-             responses={
-                 401: {"description": "credentials are incorrect"}
-             }
-)
-async def logout(
-        basic_login_token: BasicLoginTokenHeader,
-        #Dep current_user -> dep auth_dal
-) -> LogoutResponse:
-    pass
-
-@router.delete("/delete_account",
-               status_code=201)
-async def delete_account(
-        basic_login_token: BasicLoginTokenHeader,
-        # Dep current_user
+@auth_router.delete("/unregister",
+                    status_code=201)
+async def unregister(
+        current_user: CurrentUserDep,
+        auth_service: AuthServiceDep
 ):
-    pass
+    await auth_service.unregister(current_user)

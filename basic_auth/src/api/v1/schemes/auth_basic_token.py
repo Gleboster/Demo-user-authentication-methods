@@ -1,6 +1,8 @@
-from pydantic import Base64Str, BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
-class BasicLoginToken(BaseModel):
-    username: Base64Str
-    password: Base64Str
+class BasicAuthCredentials(BaseModel):
+    username: str
+    password: str
+
+    model_config = ConfigDict(from_attributes=True)

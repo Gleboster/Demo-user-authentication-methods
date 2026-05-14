@@ -15,8 +15,8 @@ from basic_auth import db_settings
 
 from basic_auth import (
     Base,
-    User,
-    UserPassword
+    UserOrm,
+    UserPasswordOrm
 )
 
 config = context.config
