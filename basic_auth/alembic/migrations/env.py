@@ -1,10 +1,13 @@
-import pkgutil
-import sys
 from logging.config import fileConfig
-from pathlib import Path
+
+from sqlalchemy import engine_from_config
+from sqlalchemy import pool
 
 from alembic import context
-from sqlalchemy import engine_from_config, pool
+
+import sys
+from pathlib import Path
+
 
 BASE_DIR = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(BASE_DIR))
@@ -14,9 +17,6 @@ from basic_auth.src.infrastructure.db import Base, UserOrm, UserPasswordOrm, db_
 config = context.config
 
 config.set_main_option("sqlalchemy.url", db_settings.get_url())
-
-
-config = context.config
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
