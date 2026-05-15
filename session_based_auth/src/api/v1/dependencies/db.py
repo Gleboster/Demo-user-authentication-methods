@@ -1,8 +1,28 @@
-from sqlalchemy.ext.asyncio import AsyncSession
+from typing import Annotated
 
-from src.infrastructure.db.connections import async_session_factory
+from fastapi import Depends
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession
+from session_based_auth.src.infrastructure.db import async_session_factory
+from session_based_auth.src.infrastructure.db.dals import AuthDal, UserDal
 
 
 async def get_async_session() -> AsyncSession:
     async with async_session_factory() as session:
         yield session
+        await session.commit()
+
+
+AsyncSessionDep = Annotated[AsyncSession, Depends(get_async_session)]
+
+
+def get_auth_dal(session: AsyncSessionDep) -> AuthDal:
+    return AuthDal(session)
+
+
+def get_user_dal(session: AsyncSessionDep) -> UserDal:
+    return UserDal(session)
+
+
+AuthDalDep = Annotated[AuthDal, Depends(get_auth_dal)]
+UserDalDep = Annotated[UserDal, Depends(get_user_dal)]

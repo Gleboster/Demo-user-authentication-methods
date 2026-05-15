@@ -1,7 +1,6 @@
 from typing import Annotated
-from uuid import UUID
 
-from fastapi import APIRouter, Body, Header, HTTPException, status
+from fastapi import APIRouter, Body, status
 
 from ...schemes import (
     LoginRequest,
@@ -11,6 +10,12 @@ from ...schemes import (
     PublicDataResponse,
     RegisterRequest,
     RegisterResponse,
+)
+from ..dependencies import (
+    AuthServiceDep,
+    CurrentUserDep,
+    SessionIdDep,
+    UserServiceDep,
 )
 
 auth_router = APIRouter(
@@ -23,9 +28,6 @@ _401_UNAUTHORIZED_sessions = {status.HTTP_401_UNAUTHORIZED: {"description": "Inv
 _401_UNAUTHORIZED_creds = {status.HTTP_401_UNAUTHORIZED: {"description": "Invalid credentials"}}
 _409_CONFLICT = {status.HTTP_409_CONFLICT: {"description": "Username already registered"}}
 
-SessionIdHeader = Annotated[UUID, Header(alias="X-Session-ID")]
-
-
 @auth_router.get(
     "/public",
     response_model=PublicDataResponse,
@@ -33,7 +35,6 @@ SessionIdHeader = Annotated[UUID, Header(alias="X-Session-ID")]
 )
 async def get_public_data() -> PublicDataResponse:
     return PublicDataResponse()
-
 
 @auth_router.post(
     "/users",
@@ -43,8 +44,15 @@ async def get_public_data() -> PublicDataResponse:
 )
 async def register(
     request: Annotated[RegisterRequest, Body()],
+    user_service: UserServiceDep,
 ) -> RegisterResponse:
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED)
+    user = await user_service.register(
+        username=request.username,
+        bio=request.bio,
+        password=request.password,
+    )
+    return RegisterResponse(user_id=user.id)
+
 
 @auth_router.post(
     "/sessions",
@@ -54,8 +62,14 @@ async def register(
 )
 async def login(
     request: Annotated[LoginRequest, Body()],
+    auth_service: AuthServiceDep,
 ) -> LoginResponse:
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED)
+    session = await auth_service.login(
+        username=request.username,
+        password=request.password,
+    )
+    return LoginResponse(session_id=session.token)
+
 
 @auth_router.get(
     "/protected",
@@ -64,9 +78,9 @@ async def login(
     responses=_401_UNAUTHORIZED_sessions,
 )
 async def get_protected_data(
-    session_id: SessionIdHeader,
+    _: CurrentUserDep,
 ) -> ProtectedDataResponse:
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED)
+    return ProtectedDataResponse()
 
 
 @auth_router.get(
@@ -76,19 +90,24 @@ async def get_protected_data(
     responses=_401_UNAUTHORIZED_sessions,
 )
 async def get_me(
-    session_id: SessionIdHeader,
+    current_user: CurrentUserDep,
 ) -> MeResponse:
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED)
+    return MeResponse(
+        user_id=current_user.id,
+        username=current_user.username,
+        bio=current_user.bio,
+    )
+
 
 @auth_router.delete(
     "/sessions/me",
     status_code=status.HTTP_204_NO_CONTENT,
-    responses=_401_UNAUTHORIZED_sessions,
 )
 async def logout(
-    session_id: SessionIdHeader,
+    session_id: SessionIdDep,
+    auth_service: AuthServiceDep,
 ) -> None:
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED)
+    await auth_service.logout(session_id)
 
 
 @auth_router.delete(
@@ -97,8 +116,7 @@ async def logout(
     responses=_401_UNAUTHORIZED_sessions,
 )
 async def unregister(
-    session_id: SessionIdHeader,
+    current_user: CurrentUserDep,
+    user_service: UserServiceDep,
 ) -> None:
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED)
-
-
+    await user_service.unregister(current_user)
