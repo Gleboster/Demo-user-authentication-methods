@@ -13,4 +13,4 @@ class SessionOrm(Base):
     token: Mapped[UUID] = mapped_column(primary_key=True, index=True, default=uuid4)
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
 
-    user: Mapped[UserOrm] = relationship(viewonly=True)
+    user: Mapped[UserOrm] = relationship(viewonly=True, lazy="selectin")
