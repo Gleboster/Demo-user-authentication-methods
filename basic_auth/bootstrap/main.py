@@ -10,8 +10,8 @@ BASE_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE_DIR))
 
 app = FastAPI(
-    title="template projects",
-    description="A simple template projects for backend built with FastAPI.",
+    title="basic auth project",
+    description="A simple project for backend built basic auth with FastAPI.",
     version="0.1.0",
 )
 

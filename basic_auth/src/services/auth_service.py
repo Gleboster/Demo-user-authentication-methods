@@ -1,5 +1,4 @@
-from fastapi import HTTPException
-from starlette import status
+from fastapi import HTTPException, status
 
 from ..core.dto import UserDTO
 from ..core.mappers import user_orm2dto
@@ -12,6 +11,10 @@ _INVALID_CREDENTIALS_EXCEPTION = HTTPException(
     headers={"WWW-Authenticate": "Basic"},
 )
 
+_CONFLICT_USERNAME_REGISTERED = HTTPException(
+    status_code=status.HTTP_409_CONFLICT,
+    detail="Username already registered",
+)
 
 class AuthService:
     def __init__(self, auth_dal: AuthDal, user_dal: UserDal) -> None:
@@ -22,10 +25,7 @@ class AuthService:
         user = await self.user_dal.get_user_by_name(username)
 
         if user is not None:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail="Username already registered",
-            )
+            raise _CONFLICT_USERNAME_REGISTERED
 
         user = await self.user_dal.create_user(
             name=username,
