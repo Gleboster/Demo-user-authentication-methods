@@ -9,7 +9,7 @@ ENV_FILE = BASE_DIR / ".env"
 class JwtSettings(BaseSettings):
     SECRET_KEY: str
     ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
+    ACCESS_TTL: int = 900
 
     model_config = SettingsConfigDict(env_file=ENV_FILE, env_prefix="JWT_", extra="ignore")
 
