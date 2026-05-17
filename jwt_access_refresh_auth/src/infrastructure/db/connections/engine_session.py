@@ -2,7 +2,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.orm import sessionmaker
 
-from .config import db_settings
+from jwt_access_refresh_auth.src.core.configs.db_config import db_settings
 
 async_engine = create_async_engine(db_settings.get_async_url(), echo=True)
 

@@ -3,7 +3,7 @@ from uuid import UUID
 
 import jwt
 
-from .jwt_config import jwt_settings
+from jwt_access_refresh_auth.src.core.configs.jwt_config import jwt_settings
 
 class JWTService:
 

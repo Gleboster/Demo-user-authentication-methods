@@ -1,4 +1,4 @@
 from .hasher import Hasher
-from .jwt import JWTService
+from .jwt_service import JWTService
 
 __all__ = ["Hasher", "JWTService"]
