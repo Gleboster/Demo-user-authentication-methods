@@ -92,7 +92,9 @@ async def get_me() -> MeResponse:
     status_code=status.HTTP_204_NO_CONTENT,
     responses=_401_UNAUTHORIZED,
 )
-async def logout() -> None:
+async def logout(
+    request: Annotated[RefreshRequest, Body()],
+) -> None:
     pass
 
 

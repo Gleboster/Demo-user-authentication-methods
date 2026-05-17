@@ -1,2 +1,3 @@
-# Placeholder for Data Transfer Objects (DTOs).
-# Add project-specific DTOs here to decouple internal models from API contracts.
+from .user_dto import UserDTO
+
+__all__ = ["UserDTO"]
