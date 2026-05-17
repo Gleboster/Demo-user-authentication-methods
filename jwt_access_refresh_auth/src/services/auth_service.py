@@ -37,7 +37,11 @@ class AuthService:
 
         return access_token, refresh_token
 
-    async def refresh(self, refresh_token: str) -> tuple[str, str]:
+    async def refresh(self, old_token: UUID) -> tuple[str, str]:
+        old_refresh_token = await self.auth_dal.get_refresh_token_by_token(old_token)
+
+        if old_refresh_token is None or old_refresh_token.
+
         pass
 
     async def logout(self, refresh_token: str) -> None:

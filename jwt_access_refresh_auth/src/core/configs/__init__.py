@@ -1,5 +1,5 @@
-from .jwt_config import jwt_settings
+from .auth_config import auth_settings
 
 __all__ = [
-    "jwt_settings"
+    "auth_settings"
 ]
