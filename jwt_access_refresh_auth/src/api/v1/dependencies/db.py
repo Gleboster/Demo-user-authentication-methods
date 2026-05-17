@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from templater_project.src.infrastructure.db import async_session_factory
+from jwt_access_refresh_auth.src.infrastructure.db import async_session_factory
 
 
 async def get_async_session() -> AsyncSession:

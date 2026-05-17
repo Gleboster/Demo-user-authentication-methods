@@ -1,2 +1,3 @@
-# Placeholder for API route handlers (routers).
-# Example: from .example_handlers import example_router
+from .auth_handlers import auth_router
+
+__all__ = ["auth_router"]
