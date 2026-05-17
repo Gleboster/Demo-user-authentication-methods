@@ -1,7 +1,9 @@
+from datetime import datetime, timezone, timedelta
 from uuid import UUID
 
 from fastapi import HTTPException, status
 
+from ..core.configs import auth_settings
 from ..core.dto import UserDTO
 from ..core.mappers import user_orm2dto
 from ..core.security import Hasher, JWTService
@@ -31,16 +33,17 @@ class AuthService:
         if not Hasher.verify_password(password, user_orm.password_hash):
             raise _INVALID_CREDENTIALS_EXCEPTION
 
-        refresh_token_orm = await self.auth_dal.create_refresh_token(user_orm.id)
+        refresh_token_orm = await self.auth_dal.create_refresh_token(
+            user_orm.id,
+            datetime.now(timezone.utc) + timedelta(seconds=auth_settings.REFRESH_TOKEN_TTL)
+        )
+
         access_token = JWTService.create_access_token(user_orm.id)
         refresh_token = str(refresh_token_orm.token)
 
         return access_token, refresh_token
 
     async def refresh(self, old_token: UUID) -> tuple[str, str]:
-        old_refresh_token = await self.auth_dal.get_refresh_token_by_token(old_token)
-
-        if old_refresh_token is None or old_refresh_token.
 
         pass
 

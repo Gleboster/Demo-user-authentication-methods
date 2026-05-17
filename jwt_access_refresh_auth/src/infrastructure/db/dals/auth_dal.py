@@ -11,8 +11,8 @@ class AuthDal:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
-    async def create_refresh_token(self, user_id: UUID) -> RefreshTokenOrm:
-        token = RefreshTokenOrm(user_id=user_id)
+    async def create_refresh_token(self, user_id: UUID, expire_at: datetime) -> RefreshTokenOrm:
+        token = RefreshTokenOrm(user_id=user_id, expire_at=expire_at)
         self.session.add(token)
         await self.session.flush()
         return token
