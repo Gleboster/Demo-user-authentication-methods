@@ -19,7 +19,7 @@ class DbSettings(BaseSettings):
     def get_url(self):
         return f"postgresql+psycopg://{self.USER}:{self.PASS}@{self.HOST}:{self.PORT}/{self.NAME}"
 
-    model_config = SettingsConfigDict(env_file=ENV_FILE, env_prefix="DB_")
+    model_config = SettingsConfigDict(env_file=ENV_FILE, env_prefix="DB_", extra="ignore")
 
 
 db_settings = DbSettings()
