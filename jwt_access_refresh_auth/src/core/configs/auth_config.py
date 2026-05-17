@@ -1,10 +1,6 @@
-from pathlib import Path
-
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-BASE_DIR = Path(__file__).resolve().parents[3]
-ENV_FILE = BASE_DIR / ".env"
-
+from ._env_file import ENV_FILE
 
 class AuthSettings(BaseSettings):
     JWT_SECRET_KEY: str
