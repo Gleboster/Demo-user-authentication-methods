@@ -18,7 +18,7 @@ class AuthDal:
         return token
 
     async def get_refresh_token_by_token(self, token: UUID) -> RefreshTokenOrm | None:
-        pass
+        return await self.session.get(RefreshTokenOrm, token)
 
     async def delete_refresh_token_by_token(self, token: UUID) -> None:
         await self.session.execute(
