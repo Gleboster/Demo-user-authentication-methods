@@ -2,6 +2,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Body, status
 
+from jwt_access_refresh_auth.src.core.dto import AccessRefreshTokensDto
+from ..dependencies import AuthServiceDep, UserServiceDep
 from ...schemes import (
     LoginRequest,
     LoginResponse,
@@ -40,8 +42,10 @@ async def get_public_data() -> PublicDataResponse:
 )
 async def register(
     request: Annotated[RegisterRequest, Body()],
+    auth_service: AuthServiceDep
 ) -> RegisterResponse:
-    pass
+    user = await auth_service.register()
+    return RegisterResponse(user.id)
 
 
 @auth_router.post(
@@ -52,8 +56,10 @@ async def register(
 )
 async def login(
     request: Annotated[LoginRequest, Body()],
+    auth_service: AuthServiceDep
 ) -> LoginResponse:
-    pass
+    tokens: AccessRefreshTokensDto = await auth_service.login(request.username, request.password)
+    return LoginResponse(access_token=tokens.access_token, refresh_token=tokens.refresh_token)
 
 
 @auth_router.post(
