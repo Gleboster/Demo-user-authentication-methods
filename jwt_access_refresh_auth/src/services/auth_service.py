@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import HTTPException, status
 
 from ..core.configs import auth_settings
-from ..core.dto import UserDto
+from ..core.dto import UserDto, AccessRefreshTokensDto
 from ..core.mappers import user_orm2dto
 from ..core.security import Hasher, AccessTokenCoder
 from ..infrastructure.db.dals import AuthDal, UserDal
@@ -25,7 +25,7 @@ class AuthService:
         self.auth_dal = auth_dal
         self.user_dal = user_dal
 
-    async def _create_access_refresh_tokens(self, user_id: UUID) -> tuple[str, str]:
+    async def _create_access_refresh_tokens(self, user_id: UUID) -> AccessRefreshTokensDto:
         refresh_token_orm = await self.auth_dal.create_refresh_token(
             user_id,
             datetime.now(timezone.utc) + timedelta(seconds=auth_settings.REFRESH_TOKEN_TTL)
@@ -34,9 +34,9 @@ class AuthService:
         access_token = AccessTokenCoder.create_access_token(user_id)
         refresh_token = str(refresh_token_orm.token)
 
-        return access_token, refresh_token
+        return AccessRefreshTokensDto(access_token, refresh_token)
 
-    async def login(self, username: str, password: str) -> tuple[str, str]:
+    async def login(self, username: str, password: str) -> AccessRefreshTokensDto:
         user_orm = await self.user_dal.get_user_by_name(username)
         if user_orm is None:
             raise _INVALID_CREDENTIALS_EXCEPTION
@@ -47,7 +47,7 @@ class AuthService:
         return await self._create_access_refresh_tokens(user_id=user_orm.id)
 
 
-    async def refresh(self, refresh_token: str) -> tuple[str, str]:
+    async def refresh(self, refresh_token: str) -> AccessRefreshTokensDto:
         old_refresh_token = await self.auth_dal.get_refresh_token_by_token(UUID(refresh_token))
 
         if old_refresh_token is None or datetime.now(timezone.utc) > old_refresh_token.expire_at:
