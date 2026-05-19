@@ -1,6 +1,7 @@
-from .db import AsyncSessionDep, AuthDalDep, UserDalDep
+from .db import AsyncSessionDep
+from .services import AuthServiceDep, UserServiceDep
 
 __all__ = ["AsyncSessionDep",
-           "AuthDalDep",
-           "UserDalDep"
+           "AuthServiceDep",
+           "UserServiceDep"
            ]
