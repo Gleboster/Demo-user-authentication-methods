@@ -3,7 +3,7 @@ from uuid import UUID
 
 
 @dataclass(frozen=True)
-class UserDTO:
+class UserDto:
     id: UUID
     username: str
     bio: str | None

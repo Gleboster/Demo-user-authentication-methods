@@ -1,3 +1,3 @@
-from .user_dto import UserDTO
+from .user_dto import UserDto
 
-__all__ = ["UserDTO"]
+__all__ = ["UserDto"]

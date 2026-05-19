@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import HTTPException, status
 
 from ..core.configs import auth_settings
-from ..core.dto import UserDTO
+from ..core.dto import UserDto
 from ..core.mappers import user_orm2dto
 from ..core.security import Hasher, JWTService
 from ..infrastructure.db.dals import AuthDal, UserDal

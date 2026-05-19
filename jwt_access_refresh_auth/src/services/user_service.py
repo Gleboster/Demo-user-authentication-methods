@@ -1,6 +1,6 @@
 from fastapi import HTTPException, status
 
-from ..core.dto import UserDTO
+from ..core.dto import UserDto
 from ..core.mappers import user_orm2dto
 from ..core.security import Hasher
 from ..infrastructure.db.dals import AuthDal, UserDal
@@ -16,7 +16,7 @@ class UserService:
         self.auth_dal = auth_dal
         self.user_dal = user_dal
 
-    async def register(self, username: str, bio: str | None, password: str) -> UserDTO:
+    async def register(self, username: str, bio: str | None, password: str) -> UserDto:
         user_orm = await self.user_dal.get_user_by_name(username)
         if user_orm is not None:
             raise _CONFLICT_USERNAME_REGISTERED
@@ -28,6 +28,6 @@ class UserService:
         )
         return user_orm2dto(user_orm)
 
-    async def unregister(self, user: UserDTO) -> None:
+    async def unregister(self, user: UserDto) -> None:
         await self.auth_dal.delete_refresh_tokens_by_user(user.id)
         await self.user_dal.delete_user(user.id)
