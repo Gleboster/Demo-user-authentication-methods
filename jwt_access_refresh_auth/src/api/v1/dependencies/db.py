@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from jwt_access_refresh_auth.src.infrastructure.db import async_session_factory
+from jwt_access_refresh_auth.src.infrastructure.db import async_session_factory, AuthDal, UserDal
 
 
 async def get_async_session() -> AsyncSession:
@@ -14,7 +14,12 @@ async def get_async_session() -> AsyncSession:
 
 AsyncSessionDep = Annotated[AsyncSession, Depends(get_async_session)]
 
-# Add entity-specific DAL dependencies below, e.g.:
-# def get_example_dal(session: AsyncSessionDep) -> ExampleDal:
-#     return ExampleDal(session)
-# ExampleDalDep = Annotated[ExampleDal, Depends(get_example_dal)]
+async def get_auth_dal(session: AsyncSessionDep) -> AuthDal:
+    return AuthDal(session)
+
+AuthDalDep = Annotated[AuthDal, Depends(get_auth_dal)]
+
+async def get_user_dal(session: AsyncSessionDep) -> UserDal:
+    return UserDal(session)
+
+UserDalDep = Annotated[UserDal, Depends(get_user_dal)]
