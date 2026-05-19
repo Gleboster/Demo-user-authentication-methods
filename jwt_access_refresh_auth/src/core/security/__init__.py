@@ -1,4 +1,4 @@
 from .hasher import Hasher
-from .jwt_service import JWTService
+from .access_token_coder import AccessTokenCoder
 
-__all__ = ["Hasher", "JWTService"]
+__all__ = ["Hasher", "AccessTokenCoder"]
