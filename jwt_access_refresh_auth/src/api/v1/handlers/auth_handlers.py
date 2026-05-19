@@ -29,7 +29,7 @@ _409_CONFLICT = {status.HTTP_409_CONFLICT: {"description": "Username already reg
     status_code=status.HTTP_200_OK,
 )
 async def get_public_data() -> PublicDataResponse:
-    pass
+    return PublicDataResponse()
 
 
 @auth_router.post(
