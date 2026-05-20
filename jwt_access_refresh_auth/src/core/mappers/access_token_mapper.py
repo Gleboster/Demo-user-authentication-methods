@@ -13,7 +13,7 @@ def access_token_dict2dto(token: dict):
 def access_token_dto2dict(token_dto: AccessTokenDto):
     sub = str(token_dto.user_id)
     expire = int(token_dto.expired_datetime.timestamp())
-    type = AccessTokenDto.type
+    type = token_dto.type
 
     return {
         "sub" : sub,
