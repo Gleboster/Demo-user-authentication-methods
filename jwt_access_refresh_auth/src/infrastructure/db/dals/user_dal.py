@@ -30,4 +30,7 @@ class UserDal:
         return await self.session.get(UserOrm, user_id)
 
     async def delete_user(self, user_id: UUID) -> None:
-        await self.session.execute(delete(UserOrm).where(UserOrm.id == user_id))
+        await self.session.execute(
+            delete(UserOrm)
+            .where(UserOrm.id == user_id)
+        )
