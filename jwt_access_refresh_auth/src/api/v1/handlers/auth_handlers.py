@@ -70,11 +70,11 @@ async def login(
 )
 async def refresh(
     request: Annotated[RefreshRequest, Body()],
-    access_token: AccessTokenDep,
+    _: CurrentUserDep,
     auth_service: AuthServiceDep
 ) -> RefreshResponse:
-    pass
-    # await auth_service.refresh(request.refresh_token)
+    tokens = await auth_service.refresh(request.refresh_token)
+    return RefreshResponse(access_token=tokens.access_token, refresh_token=tokens.refresh_token)
 
 
 @auth_router.get(
@@ -84,9 +84,9 @@ async def refresh(
     responses=_401_UNAUTHORIZED,
 )
 async def get_protected_data(
-    access_token: AccessTokenDep
+    _: CurrentUserDep
 ) -> ProtectedDataResponse:
-    pass
+    return ProtectedDataResponse()
 
 
 @auth_router.get(
@@ -95,8 +95,14 @@ async def get_protected_data(
     status_code=status.HTTP_200_OK,
     responses=_401_UNAUTHORIZED,
 )
-async def get_me() -> MeResponse:
-    pass
+async def get_me(
+    current_user: CurrentUserDep
+) -> MeResponse:
+    return MeResponse(
+        user_id=current_user.id,
+        username=current_user.username,
+        bio=current_user.bio
+    )
 
 @auth_router.delete(
     "/sessions/me",
@@ -105,8 +111,10 @@ async def get_me() -> MeResponse:
 )
 async def logout(
     request: Annotated[RefreshRequest, Body()],
+    _: CurrentUserDep,
+    auth_service: AuthServiceDep
 ) -> None:
-    pass
+    await auth_service.logout(request.refresh_token)
 
 
 @auth_router.delete(
@@ -114,5 +122,8 @@ async def logout(
     status_code=status.HTTP_204_NO_CONTENT,
     responses=_401_UNAUTHORIZED,
 )
-async def unregister() -> None:
-    pass
+async def unregister(
+    current_user: CurrentUserDep,
+    user_service: UserServiceDep
+) -> None:
+    user_service.unregister(current_user)
