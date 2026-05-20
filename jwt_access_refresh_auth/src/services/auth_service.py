@@ -7,6 +7,7 @@ from ..core.configs import auth_settings
 from ..core.dto import UserDto, AccessRefreshTokensDto
 from ..core.mappers import user_orm2dto
 from ..core.security import Hasher, AccessTokenCoder
+from ..core.utils import datetime_now
 from ..infrastructure.db.dals import AuthDal, UserDal
 
 _INVALID_CREDENTIALS_EXCEPTION = HTTPException(
@@ -28,7 +29,7 @@ class AuthService:
     async def _create_access_refresh_tokens(self, user_id: UUID) -> AccessRefreshTokensDto:
         refresh_token_orm = await self.auth_dal.create_refresh_token(
             user_id,
-            datetime.now(timezone.utc) + timedelta(seconds=auth_settings.REFRESH_TOKEN_TTL)
+            datetime_now() + timedelta(seconds=auth_settings.REFRESH_TOKEN_TTL)
         )
 
         access_token = AccessTokenCoder.create_access_token(user_id)
@@ -50,7 +51,7 @@ class AuthService:
     async def refresh(self, refresh_token: str) -> AccessRefreshTokensDto:
         old_refresh_token = await self.auth_dal.get_refresh_token_by_token(UUID(refresh_token))
 
-        if old_refresh_token is None or datetime.now(timezone.utc) > old_refresh_token.expire_at:
+        if old_refresh_token is None or datetime_now() > old_refresh_token.expire_at:
             raise _INVALID_TOKEN_EXCEPTION
 
         user_id = old_refresh_token.user_id

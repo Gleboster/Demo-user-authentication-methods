@@ -6,13 +6,15 @@ import jwt
 from ..configs.auth_config import auth_settings
 from ..dto import AccessTokenDto
 from ..mappers import access_token_dict2dto, access_token_dto2dict
+from ..utils import datetime_now
+
 
 class AccessTokenCoder:
 
     @classmethod
     def create_access_token(cls, user_id: UUID) -> str:
         expired = (
-            datetime.now(timezone.utc) +
+            datetime_now() +
             timedelta(seconds=auth_settings.ACCESS_TOKEN_TTL)
         )
 
