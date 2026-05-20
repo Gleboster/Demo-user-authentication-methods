@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Body, status
 
 from jwt_access_refresh_auth.src.core.dto import AccessRefreshTokensDto
-from ..dependencies import AuthServiceDep, UserServiceDep
+from ..dependencies import AuthServiceDep, UserServiceDep, CurrentUserDep
 from ...schemes import (
     LoginRequest,
     LoginResponse,
@@ -42,10 +42,10 @@ async def get_public_data() -> PublicDataResponse:
 )
 async def register(
     request: Annotated[RegisterRequest, Body()],
-    auth_service: AuthServiceDep
+    user_service: UserServiceDep
 ) -> RegisterResponse:
-    user = await auth_service.register()
-    return RegisterResponse(user.id)
+    user = await user_service.register(username=request.username, password=request.password, bio=request.bio)
+    return RegisterResponse(user_id=user.id)
 
 
 @auth_router.post(
@@ -70,8 +70,11 @@ async def login(
 )
 async def refresh(
     request: Annotated[RefreshRequest, Body()],
+    access_token: AccessTokenDep,
+    auth_service: AuthServiceDep
 ) -> RefreshResponse:
     pass
+    # await auth_service.refresh(request.refresh_token)
 
 
 @auth_router.get(
@@ -80,7 +83,9 @@ async def refresh(
     status_code=status.HTTP_200_OK,
     responses=_401_UNAUTHORIZED,
 )
-async def get_protected_data() -> ProtectedDataResponse:
+async def get_protected_data(
+    access_token: AccessTokenDep
+) -> ProtectedDataResponse:
     pass
 
 
