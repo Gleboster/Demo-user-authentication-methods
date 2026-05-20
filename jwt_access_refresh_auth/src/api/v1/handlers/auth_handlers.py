@@ -126,4 +126,4 @@ async def unregister(
     current_user: CurrentUserDep,
     user_service: UserServiceDep
 ) -> None:
-    user_service.unregister(current_user)
+    await user_service.unregister(current_user)
