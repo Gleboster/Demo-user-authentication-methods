@@ -4,15 +4,14 @@ from ..dto import AccessTokenDto
 
 def access_token_dict2dto(token: dict):
     return AccessTokenDto(
-        user_id=token
+        user_id=token["sub"],
+        expired_datetime=datetime.fromtimestamp(token["exp"], tz=timezone.utc),
+        type=token["type"]
     )
 
 def access_token_dto2dict(token_dto: AccessTokenDto):
     sub = str(token_dto.user_id)
-    expire = (
-            datetime.now(timezone.utc) +
-            timedelta(seconds=token_dto.expired_seconds)
-    )
+    expire = int(token_dto.expired_datetime.timestamp())
     type = AccessTokenDto.type
 
     return {

@@ -11,8 +11,13 @@ class AccessTokenCoder:
 
     @classmethod
     def create_access_token(cls, user_id: UUID) -> str:
+        expired = (
+            datetime.now(timezone.utc) +
+            timedelta(seconds=auth_settings.ACCESS_TOKEN_TTL)
+        )
+
         payload_dto = AccessTokenDto(user_id=user_id,
-                                     expired_seconds=auth_settings.ACCESS_TOKEN_TTL,
+                                     expired_datetime=expired,
                                      type="access")
 
         return jwt.encode(
