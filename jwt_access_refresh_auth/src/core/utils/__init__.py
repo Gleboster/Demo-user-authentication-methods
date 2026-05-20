@@ -1,1 +1,1 @@
-from .datetime_now import datetime_now
+from .datetime import datetime_now, datetime_fromtimestamp

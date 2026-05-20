@@ -1,11 +1,12 @@
 from datetime import datetime, timezone, timedelta
 
 from ..dto import AccessTokenDto
+from ..utils import datetime_fromtimestamp
 
 def access_token_dict2dto(token: dict):
     return AccessTokenDto(
         user_id=token["sub"],
-        expired_datetime=datetime.fromtimestamp(token["exp"], tz=timezone.utc),
+        expired_datetime=datetime_fromtimestamp(token["exp"]),
         type=token["type"]
     )
 
