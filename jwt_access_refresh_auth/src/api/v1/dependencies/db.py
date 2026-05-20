@@ -14,12 +14,11 @@ async def get_async_session() -> AsyncSession:
 
 AsyncSessionDep = Annotated[AsyncSession, Depends(get_async_session)]
 
-async def get_auth_dal(session: AsyncSessionDep) -> AuthDal:
+def get_auth_dal(session: AsyncSessionDep) -> AuthDal:
     return AuthDal(session)
 
 AuthDalDep = Annotated[AuthDal, Depends(get_auth_dal)]
-
-async def get_user_dal(session: AsyncSessionDep) -> UserDal:
+def get_user_dal(session: AsyncSessionDep) -> UserDal:
     return UserDal(session)
 
 UserDalDep = Annotated[UserDal, Depends(get_user_dal)]
