@@ -74,7 +74,7 @@ class AuthService:
         except:
             raise _INVALID_TOKEN_EXCEPTION
 
-        if token_payload.expired_datetime > datetime_now():
+        if datetime_now() > token_payload.expired_datetime:
             raise _INVALID_TOKEN_EXCEPTION
 
         user_id = token_payload.user_id
