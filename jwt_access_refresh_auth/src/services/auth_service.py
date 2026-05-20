@@ -20,6 +20,10 @@ _INVALID_TOKEN_EXCEPTION = HTTPException(
     detail="Invalid or expired token",
 )
 
+_INVALID_USER_EXCEPTION = HTTPException(
+    status_code=status.HTTP_401_UNAUTHORIZED,
+    detail="User does not exist or unregistered",
+)
 
 class AuthService:
     def __init__(self, auth_dal: AuthDal, user_dal: UserDal) -> None:
@@ -65,8 +69,18 @@ class AuthService:
 
 
     async def authenticate(self, access_token: str) -> UserDto:
-        token_payload = AccessTokenCoder.decode_token(access_token)
+        try:
+            token_payload = AccessTokenCoder.decode_token(access_token)
+        except:
+            raise _INVALID_TOKEN_EXCEPTION
+
+        if token_payload.expired_datetime > datetime_now():
+            raise _INVALID_TOKEN_EXCEPTION
+
         user_id = token_payload.user_id
 
         user_orm = await self.user_dal.get_user_by_id(user_id)
+        if user_orm is None:
+            raise _INVALID_USER_EXCEPTION
+
         return user_orm2dto(user_orm)
