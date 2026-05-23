@@ -1,14 +1,11 @@
 from typing import Annotated
 
-from fastapi import Depends
-from fastapi.security import HTTPBasic, HTTPBasicCredentials
+from fastapi import Depends, Header, HTTPException, status
 
 from basic_auth.src.core.dto import UserDTO
 from basic_auth.src.services import AuthService
 
 from .db import AuthDalDep, UserDalDep
-
-security = HTTPBasic()
 
 
 def get_auth_service(
@@ -23,11 +20,18 @@ AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 
 async def get_current_user(
     auth_service: AuthServiceDep,
-    creds: HTTPBasicCredentials = Depends(security),
+    username: Annotated[str | None, Header()] = None,
+    password: Annotated[str | None, Header()] = None,
 ) -> UserDTO:
+    if username is None or password is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Username or password header missing",
+        )
+
     return await auth_service.authenticate_user(
-        username=creds.username,
-        password=creds.password,
+        username=username,
+        password=password,
     )
 
 
